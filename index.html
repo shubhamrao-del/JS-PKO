@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKO Members</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Container & Header */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .app-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Search Bar */
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-left: 45px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            font-size: 16px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        /* Member Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 10px;
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            isolation: isolate;
+        }
+
+        .member-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .member-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.05) 100%);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .member-card:hover::after {
+            opacity: 1;
+        }
+
+        .card-header {
+            height: 100px;
+            background: linear-gradient(135deg, #a5b4fc, #fbcfe8);
+        }
+
+        .card-avatar-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: -50px;
+        }
+
+        .card-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid var(--card-bg);
+            object-fit: cover;
+            background-color: #fff;
+        }
+
+        .card-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .member-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .member-role {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .member-bio-short {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Detailed View Overlay */
+        .detail-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            z-index: 100;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .detail-view.active {
+            transform: translateY(0);
+        }
+
+        .detail-header-bg {
+            height: 250px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .detail-content {
+            max-width: 1000px;
+            margin: -100px auto 50px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .detail-main-card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 40px;
+        }
+
+        .detail-profile-section {
+            text-align: center;
+        }
+
+        .detail-avatar {
+            width: 250px;
+            height: 250px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 6px solid var(--card-bg);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .detail-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .detail-info-section h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .detail-role {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 30px 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: #e5e7eb;
+        }
+
+        .experience-timeline {
+            position: relative;
+            padding-left: 20px;
+            border-left: 2px solid #e5e7eb;
+        }
+
+        .job-card {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .job-card::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 0 0 1px #e5e7eb;
+        }
+
+        .job-title {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .job-company {
+            color: var(--primary);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .job-period {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 850px) {
+            .detail-main-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .detail-avatar {
+                margin: 0 auto 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .detail-info-section {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main List View -->
+    <div class="container" id="listView">
+        <header class="header">
+            <div class="logo-section">
+                <!-- Using the uploaded image as the logo/admin profile -->
+                <img src="SHUBHAM PHOTO.jpg" alt="Admin" class="logo-img">
+                <div class="app-title">PKO Team</div>
+            </div>
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search members...">
+            </div>
+        </header>
+
+        <div class="members-grid" id="membersGrid">
+            <!-- Cards will be populated here -->
+        </div>
+    </div>
+
+    <!-- Detailed View Overlay -->
+    <div class="detail-view" id="detailView">
+        <div class="detail-header-bg">
+            <button class="back-btn" onclick="closeDetailView()">← Back to Team</button>
+        </div>
+        <div class="detail-content">
+            <div class="detail-main-card">
+                <div class="detail-profile-section">
+                    <img id="detailImage" src="" alt="Profile" class="detail-avatar">
+                    <div class="detail-actions">
+                        <button class="action-btn btn-primary">Download Resume &nbsp; ⬇</button>
+                        <button class="action-btn btn-outline" onclick="alert('Email feature coming soon!')">Contact Member</button>
+                    </div>
+                </div>
+                <div class="detail-info-section">
+                    <h1 id="detailName">Member Name</h1>
+                    <span id="detailRole" class="detail-role">Role</span>
+                    
+                    <p id="detailDesc" style="color: #4b5563; line-height: 1.6; margin-bottom: 30px;">
+                        Description goes here...
+                    </p>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">📍 Location</span>
+                            <div class="info-value" id="detailLocation">City, Country</div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">🎂 Age</span>
+                            <div class="info-value" id="detailAge">00 Years</div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📅 Attendance</span>
+                            <div class="info-value" id="detailAttendance">0%</div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📧 Email</span>
+                            <div class="info-value" id="detailEmail">email@example.com</div>
+                        </div>
+                    </div>
+
+                    <h3 class="section-title">Past Work Experience</h3>
+                    <div class="experience-timeline" id="detailExperience">
+                        <!-- Experience items will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Generators
+        const roles = ['Frontend Developer', 'Backend Developer', 'UI/UX Designer', 'Project Manager', 'DevOps Engineer', 'Product Owner'];
+        const locations = ['New York, USA', 'Bangalore, India', 'London, UK', 'Berlin, Germany', 'Remote', 'Toronto, Canada'];
+        const companies = ['TechFlow', 'InnovateX', 'WebSolutions', 'Designify', 'CloudSystems', 'StartUp Inc'];
+        
+        // Random Image Generator (Using placeholders)
+        const getAvatar = (id, gender = 'men') => `https://randomuser.me/api/portraits/${gender}/${id}.jpg`;
+
+        const generateMembers = (count) => {
+            const members = [];
+            for (let i = 0; i < count; i++) {
+                const isFemale = Math.random() > 0.5;
+                const gender = isFemale ? 'women' : 'men';
+                const firstName = isFemale ? 
+                    ['Sarah', 'Emma', 'Olivia', 'Ava', 'Mia', 'Sophia'][Math.floor(Math.random() * 6)] : 
+                    ['James', 'William', 'Alexander', 'Michael', 'Daniel', 'David'][Math.floor(Math.random() * 6)];
+                
+                members.push({
+                    id: i + 1,
+                    name: `${firstName} ${['Smith', 'Johnson', 'Brown', 'Davis', 'Wilson'][Math.floor(Math.random() * 5)]}`,
+                    role: roles[Math.floor(Math.random() * roles.length)],
+                    location: locations[Math.floor(Math.random() * locations.length)],
+                    age: Math.floor(Math.random() * (45 - 22) + 22),
+                    attendance: Math.floor(Math.random() * (100 - 80) + 80) + '%',
+                    image: getAvatar(i % 50, gender),
+                    email: `${firstName.toLowerCase()}@pko.com`,
+                    description: `Passionate ${roles[Math.floor(Math.random() * roles.length)]} with over ${Math.floor(Math.random() * 8 + 2)} years of experience in building scalable applications. Loves coffee and coding late at night. Specialized in creating intuitive user experiences and robust backend systems.`,
+                    experience: [
+                        {
+                            title: 'Senior Developer',
+                            company: companies[Math.floor(Math.random() * companies.length)],
+                            period: '2020 - Present'
+                        },
+                        {
+                            title: 'Junior Developer',
+                            company: companies[Math.floor(Math.random() * companies.length)],
+                            period: '2018 - 2020'
+                        }
+                    ]
+                });
+            }
+            return members;
+        };
+
+        // Initialize Data
+        const membersData = generateMembers(12);
+
+        // Core Functions
+        const grid = document.getElementById('membersGrid');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderMembers(data) {
+            grid.innerHTML = '';
+            data.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                card.onclick = () => openDetailView(member);
+                
+                card.innerHTML = `
+                    <div class="card-header"></div>
+                    <div class="card-avatar-wrapper">
+                        <img src="${member.image}" alt="${member.name}" class="card-avatar">
+                    </div>
+                    <div class="card-body">
+                        <h3 class="member-name">${member.name}</h3>
+                        <div class="member-role">${member.role}</div>
+                        <p class="member-bio-short">${member.description}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openDetailView(member) {
+            // Populate Data
+            document.getElementById('detailImage').src = member.image;
+            document.getElementById('detailName').textContent = member.name;
+            document.getElementById('detailRole').textContent = member.role;
+            document.getElementById('detailDesc').textContent = member.description;
+            document.getElementById('detailLocation').textContent = member.location;
+            document.getElementById('detailAge').textContent = member.age + ' Years';
+            document.getElementById('detailAttendance').textContent = member.attendance;
+            document.getElementById('detailEmail').textContent = member.email;
+
+            // Populate Experience
+            const expContainer = document.getElementById('detailExperience');
+            expContainer.innerHTML = member.experience.map(job => `
+                <div class="job-card">
+                    <div class="job-title">${job.title}</div>
+                    <div class="job-company">${job.company}</div>
+                    <div class="job-period">${job.period}</div>
+                </div>
+            `).join('');
+
+            // Show View
+            document.getElementById('detailView').classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeDetailView() {
+            document.getElementById('detailView').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Search Functionality
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = membersData.filter(m => 
+                m.name.toLowerCase().includes(term) || 
+                m.role.toLowerCase().includes(term)
+            );
+            renderMembers(filtered);
+        });
+
+        // Close modal on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDetailView();
+        });
+
+        // Initial Render
+        renderMembers(membersData);
+
+    </script>
+</body>
+</html>
